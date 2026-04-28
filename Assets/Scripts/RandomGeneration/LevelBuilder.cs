@@ -111,7 +111,7 @@ public class LevelBuilder : MonoBehaviour
 
             Transform exitPoint = corridorScript.GetExitPoint();
 
-            GameObject newRoom = Instantiate(rooms[Random.Range()])
+            //GameObject newRoom = Instantiate(rooms[Random.Range()])
             return true;
         }
 
