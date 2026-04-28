@@ -18,12 +18,6 @@ public class TPSControllerTemplate : MonoBehaviour
     [SerializeField] private float mouseSensitivity = 2f;
     [SerializeField] private float verticalLookLimit = 60f;
 
-    [Header("Combat")]
-    [SerializeField] private float attackRotationSpeed = 15f;
-
-    [Header("Anim")]
-    [SerializeField] private Animator anim;
-
     [HideInInspector]
     public bool isShift = false;
 
@@ -34,8 +28,6 @@ public class TPSControllerTemplate : MonoBehaviour
     private float currentYRotation;
     private float rotationVelocity;
     private float cameraXRotation;
-
-    private bool isAttacking;
 
     private void Start()
     {
@@ -48,12 +40,7 @@ public class TPSControllerTemplate : MonoBehaviour
     private void Update()
     {
         HandleCamera();
-
-        // 🟡 Определяем атаку
-        isAttacking = Input.GetMouseButton(0);
-
         HandleMovement();
-        HandleAttackRotation();
     }
 
     private void HandleCamera()
@@ -85,7 +72,6 @@ public class TPSControllerTemplate : MonoBehaviour
         Vector3 inputDirection = new Vector3(horizontal, 0f, vertical).normalized;
 
         float targetSpeed = isShift ? runSpeed : walkSpeed;
-        anim.SetFloat("Speed", isShift ? 1.5f : 0.8f);
 
         if (inputDirection.magnitude >= 0.1f)
         {
@@ -97,12 +83,8 @@ public class TPSControllerTemplate : MonoBehaviour
                 ref rotationVelocity,
                 rotationSmoothTime
             );
-
-            // ❗ НЕ ПОВОРАЧИВАЕМСЯ ОТ ДВИЖЕНИЯ ЕСЛИ СТРЕЛЯЕМ
-            if (!isAttacking)
-            {
-                transform.rotation = Quaternion.Euler(0f, smoothAngle, 0f);
-            }
+            Debug.Log("s");
+            transform.rotation = Quaternion.Euler(0f, smoothAngle, 0f);
 
             Vector3 moveDir = Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward;
 
@@ -110,11 +92,9 @@ public class TPSControllerTemplate : MonoBehaviour
 
             velocity.x = moveDir.x * targetSpeed * control;
             velocity.z = moveDir.z * targetSpeed * control;
-            anim.SetBool("IsRunning", true);
         }
         else
         {
-            anim.SetBool("IsRunning", false);
             velocity.x = 0f;
             velocity.z = 0f;
         }
@@ -126,26 +106,5 @@ public class TPSControllerTemplate : MonoBehaviour
         velocity.y = verticalVelocity;
 
         controller.Move(velocity * dt);
-    }
-
-    private void HandleAttackRotation()
-    {
-        if (!isAttacking)
-            return;
-
-        // 👉 направление камеры (куда стреляем)
-        Vector3 forward = cameraParent.forward;
-        forward.y = 0f;
-
-        if (forward.sqrMagnitude < 0.01f)
-            return;
-
-        Quaternion targetRotation = Quaternion.LookRotation(forward);
-
-        transform.rotation = Quaternion.Slerp(
-            transform.rotation,
-            targetRotation,
-            attackRotationSpeed * Time.deltaTime
-        );
     }
 }
